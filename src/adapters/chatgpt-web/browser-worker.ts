@@ -3851,13 +3851,14 @@ export class ChatGptBrowserWorker {
     const page = await this.ensurePage();
     await this.prepareChatSurface(page, undefined, abortSignal);
     const control = await waitForChatGptEffortControl(page, { signal: abortSignal });
+    const smokeFamily = "6.2" as const;
     let account = { solAvailable: false, extraHighAvailable: false, proAvailable: false };
     if (control) {
       try {
         // Smoke owns its model selection; capability inspection only reads the resulting range.
         const activation = await activateChatGptEffortMenu(page, control);
         abortSignal?.throwIfAborted();
-        const selected = await selectChatGptModelFamily(activation, "5.6", () => activateChatGptEffortMenu(page, control));
+        const selected = await selectChatGptModelFamily(activation, smokeFamily, () => activateChatGptEffortMenu(page, control));
         account = await readChatGptEffortCapabilities(selected, { signal: abortSignal });
       } finally {
         await page.keyboard.press("Escape").catch(() => {});
@@ -3873,7 +3874,7 @@ export class ChatGptBrowserWorker {
     const response = await this.runBrowserTurn({
       traceId,
       modelId,
-      modelFamily: account.solAvailable ? "5.6" : undefined,
+      modelFamily: account.solAvailable ? smokeFamily : undefined,
       reasoning,
       capabilities,
       prepare: async () => ({ text: CHATGPT_SMOKE_TEXT, images: [], release: () => {} }),
